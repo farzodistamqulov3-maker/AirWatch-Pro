@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AirWatch Pro — Real-time atmospheric pollution monitoring">
+<title>AirWatch Pro — Havo Sifatini Kuzatish</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- ===================== NAVBAR ===================== -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="logo-icon">🌍</div>
+    AirWatch Pro
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#dashboard" data-i18n="nav_dashboard">Dashboard</a></li>
+    <li><a href="#features" data-i18n="nav_features">Features</a></li>
+    <li><a href="#pollutants" data-i18n="nav_pollutants">Pollutants</a></li>
+    <li><a href="#rankings" data-i18n="nav_rankings">Rankings</a></li>
+  </ul>
+
+  <div class="nav-right">
+    <!-- Language Switcher -->
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('uz')">UZ</button>
+      <button class="lang-btn" onclick="setLang('ru')">RU</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+    </div>
+
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle dark/light mode">
+      <span class="theme-icon-d">🌙</span>
+      <span class="theme-icon-l">☀️</span>
+    </button>
+
+    <!-- AI Assistant Button -->
+    <button class="user-profile-btn" onclick="openAIChat()" title="AI Tavsiyalar" style="border:none;background:rgba(57,255,20,0.12);border:1px solid rgba(57,255,20,0.25);">
+      <span style="font-size:1.1rem;">🤖</span>
+      <span data-i18n="ai_btn">AI</span>
+    </button>
+
+    <a href="#alert-section" class="nav-links nav-cta" data-i18n="nav_alert">🔔 Alert</a>
+  </div>
+
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-nav" id="mobile-nav">
+  <a href="#dashboard" onclick="closeMobileNav()" data-i18n="nav_dashboard">Dashboard</a>
+  <a href="#features" onclick="closeMobileNav()" data-i18n="nav_features">Features</a>
+  <a href="#pollutants" onclick="closeMobileNav()" data-i18n="nav_pollutants">Pollutants</a>
+  <a href="#rankings" onclick="closeMobileNav()" data-i18n="nav_rankings">Rankings</a>
+  <a href="#alert-section" onclick="closeMobileNav()" data-i18n="nav_alert">🔔 Alert</a>
+</div>
+
+<!-- ===================== HERO ===================== -->
+<section class="hero" id="hero">
+  <div class="hero-badge">
+    <span class="live-dot"></span>
+    <span data-i18n="hero_badge">Real-time monitoring faol</span>
+  </div>
+  <h1>
+    <span data-i18n="hero_title1">Atmosfera ifloslanishini</span><br>
+    <span class="grad" data-i18n="hero_title2">Real Vaqtda Kuzating</span><br>
+    <span data-i18n="hero_title3">va Tahlil Qiling</span>
+  </h1>
+  <p class="hero-sub" data-i18n="hero_sub">
+    Sun'iy intellekt asosida ishlaydi. Dunyo bo'ylab 12,000+ stantsiyadan real vaqt ma'lumotlarini qayta ishlaydi.
+  </p>
+  <div class="hero-actions">
+    <a href="#dashboard" class="btn-primary">🛰️ <span data-i18n="hero_cta1">Live Dashboard</span></a>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="num" id="stat-stations">12,847</div>
+      <div class="lbl" data-i18n="stat_stations">Monitoring Stansiyalar</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">198</div>
+      <div class="lbl" data-i18n="stat_countries">Davlatlar</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">99.9%</div>
+      <div class="lbl" data-i18n="stat_uptime">API Ishlash Vaqti</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">5s</div>
+      <div class="lbl" data-i18n="stat_update">Yangilanish Intervali</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PARTNERS ===================== -->
+<section class="partners-section">
+  <p class="partners-label" data-i18n="partners_label">Dunyo bo'ylab atrof-muhit agentliklari ishonchi</p>
+  <div class="partners-logos">
+    <span class="partner-logo">WHO</span>
+    <span class="partner-logo">EPA</span>
+    <span class="partner-logo">UNEP</span>
+    <span class="partner-logo">NASA</span>
+    <span class="partner-logo">EEA</span>
+    <span class="partner-logo">IQAIR</span>
+  </div>
+</section>
+
+<!-- ===================== DASHBOARD ===================== -->
+<section id="dashboard" class="dashboard-section">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">// Live Dashboard</p>
+      <h2 class="section-title" data-i18n="dash_title">Real-Vaqt Havo Sifati<br>Monitoring Markazi</h2>
+      <p class="section-sub" data-i18n="dash_sub">PM2.5, PM10, O₃, NO₂, SO₂ va CO ni dunyo bo'ylab kuzatadi.</p>
+    </div>
+
+    <!-- Search -->
+    <div class="search-wrapper fade-in" style="margin-bottom:0.75rem;">
+      <input type="text" class="search-input" id="city-search"
+        placeholder="Shahar qidiring — Toshkent, Beijing, London..."
+        data-i18n-placeholder="search_placeholder"
+        autocomplete="off" />
+      <button class="search-btn" onclick="handleSearch()" data-i18n="search_btn">Qidirish</button>
+      <!-- Autocomplete dropdown -->
+      <div class="autocomplete-dropdown" id="ac-dropdown"></div>
+    </div>
+    <div class="search-chips fade-in">
+      <span class="chip" onclick="loadCity('tashkent')">🇺🇿 Toshkent</span>
+      <span class="chip" onclick="loadCity('samarkand')">🇺🇿 Samarqand</span>
+      <span class="chip" onclick="loadCity('xorazm')">🇺🇿 Xorazm</span>
+      <span class="chip" onclick="loadCity('bukhara')">🇺🇿 Bukhara</span>
+      <span class="chip" onclick="loadCity('namangan')">🇺🇿 Namangan</span>
+      <span class="chip" onclick="loadCity('navoiy')">🇺🇿 Navoiy</span>
+      <span class="chip" onclick="loadCity('jizzakh')">🇺🇿 Jizzax</span>
+      <span class="chip" onclick="loadCity('surkhandarya')">🇺🇿 Surxondaryo</span>
+      <span class="chip" onclick="loadCity('qashqadaryo')">🇺🇿 Qashqadaryo</span>
+      <span class="chip" onclick="loadCity('sirdaryo')">🇺🇿 Sirdaryo</span>
+    </div>
+
+    <!-- Favorites -->
+    <div class="fade-in" style="margin-top:1.5rem;max-width:680px;margin-left:auto;margin-right:auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
+        <span style="font-size:0.8rem;color:var(--text-muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:0.08em;">⭐ Sevimli Shaharlar</span>
+        <span id="weather-info" style="display:none;font-size:0.8rem;color:var(--text-secondary);font-family:var(--font-mono);gap:1rem;"></span>
+      </div>
+      <div class="search-chips" id="fav-chips"></div>
+    </div>
+
+    <!-- Metrics -->
+    <div class="metrics-grid" id="metrics-grid" style="margin-top:1.5rem;">
+      <div class="metric-card fade-in" style="--card-accent:var(--accent-cyan);">
+        <div class="m-label">AQI Index</div>
+        <div class="m-val" id="m-aqi">— <span class="m-unit">AQI</span></div>
+        <div class="m-status" id="m-aqi-status"><span class="dot"></span><span>—</span></div>
+        <div class="m-trend" id="m-aqi-trend">—</div>
+      </div>
+      <div class="metric-card fade-in fd1" style="--card-accent:var(--accent-orange);">
+        <div class="m-label">PM2.5</div>
+        <div class="m-val" id="m-pm25">— <span class="m-unit">μg/m³</span></div>
+        <div class="m-status" style="color:var(--accent-orange);"><span class="dot"></span><span data-i18n="status_loading">Yuklanmoqda...</span></div>
+        <div class="m-trend down" id="m-pm25-trend">—</div>
+      </div>
+      <div class="metric-card fade-in fd2" style="--card-accent:var(--accent-green);">
+        <div class="m-label">PM10</div>
+        <div class="m-val" id="m-pm10">— <span class="m-unit">μg/m³</span></div>
+        <div class="m-status" style="color:var(--accent-yellow);"><span class="dot"></span><span data-i18n="status_loading">Yuklanmoqda...</span></div>
+        <div class="m-trend" id="m-pm10-trend">—</div>
+      </div>
+      <div class="metric-card fade-in fd3" style="--card-accent:var(--accent-red);">
+        <div class="m-label">NO₂</div>
+        <div class="m-val" id="m-no2">— <span class="m-unit">μg/m³</span></div>
+        <div class="m-status" style="color:var(--accent-red);"><span class="dot"></span><span data-i18n="status_loading">Yuklanmoqda...</span></div>
+        <div class="m-trend up" id="m-no2-trend">—</div>
+      </div>
+    </div>
+
+    <!-- Chart + Map -->
+    <div class="dashboard-grid">
+      <div class="chart-card fade-in">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="chart-loc">📍 <span data-i18n="select_city">Shahar tanlang</span></div>
+            <div class="live-badge"><span class="dot"></span> LIVE UPDATE</div>
+          </div>
+          <div class="chart-controls">
+            <button class="ctrl-btn active" onclick="switchRange('24h',this)">24h</button>
+            <button class="ctrl-btn" onclick="switchRange('7d',this)">7d</button>
+            <button class="ctrl-btn" onclick="switchRange('30d',this)">30d</button>
+          </div>
+        </div>
+        <canvas id="main-chart" class="main-chart"></canvas>
+        
+        <!-- Chart Zoom Controls -->
+        <div class="chart-zoom-controls" id="chart-zoom-controls" style="display:none;">
+          <button class="zoom-btn" onclick="zoomIn()">🔍+ Zoom In</button>
+          <button class="zoom-btn" onclick="zoomOut()">🔍− Zoom Out</button>
+          <button class="zoom-btn" onclick="resetChartZoom()">↻ Reset</button>
+        </div>
+
+        <!-- Forecast -->
+        <div style="margin-top:1.2rem;">
+          <div class="m-label" data-i18n="forecast_label">7 Kunlik Bashorat</div>
+          <div class="forecast-row" id="forecast-row">
+            <div style="display:flex;align-items:center;color:var(--text-muted);font-size:0.8rem;padding:0.5rem;">
+              <span data-i18n="loading">Yuklanmoqda...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-card fade-in fd1">
+        <div class="card-header">
+          <div class="card-title">🗺️ <span data-i18n="map_title">Stantsiya Xaritasi</span></div>
+          <div class="live-badge"><span class="dot"></span> LIVE</div>
+        </div>
+        <canvas id="map-canvas"></canvas>
+
+        <!-- Pollutant bars -->
+        <div style="margin-top:1rem;">
+          <div class="m-label" data-i18n="poll_breakdown">Ifloslantiruvchilar</div>
+          <div class="poll-list" id="poll-bars">
+            <div class="poll-row"><span class="poll-name">PM2.5</span><div class="poll-bar"><div class="poll-fill" id="pf-pm25" style="width:0%;background:var(--accent-orange);"></div></div><span class="poll-val" id="pv-pm25">—</span></div>
+            <div class="poll-row"><span class="poll-name">PM10</span><div class="poll-bar"><div class="poll-fill" id="pf-pm10" style="width:0%;background:var(--accent-yellow);"></div></div><span class="poll-val" id="pv-pm10">—</span></div>
+            <div class="poll-row"><span class="poll-name">O₃</span><div class="poll-bar"><div class="poll-fill" id="pf-o3" style="width:0%;background:var(--accent-cyan);"></div></div><span class="poll-val" id="pv-o3">—</span></div>
+            <div class="poll-row"><span class="poll-name">NO₂</span><div class="poll-bar"><div class="poll-fill" id="pf-no2" style="width:0%;background:var(--accent-red);"></div></div><span class="poll-val" id="pv-no2">—</span></div>
+            <div class="poll-row"><span class="poll-name">SO₂</span><div class="poll-bar"><div class="poll-fill" id="pf-so2" style="width:0%;background:#aa55ff;"></div></div><span class="poll-val" id="pv-so2">—</span></div>
+            <div class="poll-row"><span class="poll-name">CO</span><div class="poll-bar"><div class="poll-fill" id="pf-co" style="width:0%;background:#55aaff;"></div></div><span class="poll-val" id="pv-co">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- API Status Bar -->
+    <div class="api-status-bar fade-in">
+      <div class="api-stat-item">
+        <span class="live-dot"></span>
+        <span class="api-stat-label" data-i18n="backend">Backend:</span>
+        <span class="api-stat-val status-ok" id="backend-status">●<span data-i18n="connected"> Ulangan</span></span>
+      </div>
+      <div class="api-stat-item">
+        <span class="api-stat-label">API:</span>
+        <span class="api-stat-val" id="api-url">localhost:3000</span>
+      </div>
+      <div class="api-stat-item">
+        <span class="api-stat-label" data-i18n="ws_status">WebSocket:</span>
+        <span class="api-stat-val" id="ws-status" style="color:var(--text-muted);" data-i18n="connecting">Ulanmoqda...</span>
+      </div>
+      <div class="api-stat-item">
+        <span class="api-stat-label" data-i18n="last_update">Oxirgi yangilanish:</span>
+        <span class="api-stat-val" id="last-update-time">—</span>
+      </div>
+      <div class="api-stat-item" style="margin-left:auto;">
+        <span class="api-stat-label" data-i18n="stations_online">Stantsiyalar online:</span>
+        <span class="api-stat-val status-ok" id="stations-count">—</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FEATURES ===================== -->
+<section id="features" class="features-section">
+  <div class="container">
+    <p class="section-label">// Core Features</p>
+    <h2 class="section-title" data-i18n="feat_title">Havo Sifatini Kuzatish<br>uchun Barcha Vositalar</h2>
+    <p class="section-sub" data-i18n="feat_sub">OpenAQ, IQAir, WAQI va NASA tarmoqlari bilan real vaqt API integratsiyasi.</p>
+    <div class="features-grid">
+      <div class="feature-card fade-in">
+        <div class="feature-icon" style="background:rgba(0,229,255,0.1);">🛰️</div>
+        <h3 data-i18n="feat1_title">Real-Vaqt API Integratsiya</h3>
+        <p data-i18n="feat1_desc">OpenAQ, IQAir, WAQI va NASA yo'ldoshlari bilan har 5 soniyada yangilanadi. 12,000+ stantsiya.</p>
+      </div>
+      <div class="feature-card fade-in fd1">
+        <div class="feature-icon" style="background:rgba(57,255,20,0.1);">📊</div>
+        <h3 data-i18n="feat2_title">Interaktiv Vizualizatsiya</h3>
+        <p data-i18n="feat2_desc">Dinamik grafiklar, issiqlik xaritalari, ifloslantiruvchi ko'rsatkichlari va tarixiy trend tahlili.</p>
+      </div>
+      <div class="feature-card fade-in fd2">
+        <div class="feature-icon" style="background:rgba(255,107,53,0.1);">🔔</div>
+        <h3 data-i18n="feat3_title">Ogohlantirish Tizimi</h3>
+        <p data-i18n="feat3_desc">Email va webhook orqali sozlanuvchi chegara ogohlantirishlari. AI 4-6 soat oldin bashorat qiladi.</p>
+      </div>
+      <div class="feature-card fade-in fd3">
+        <div class="feature-icon" style="background:rgba(255,214,0,0.1);">🗺️</div>
+        <h3 data-i18n="feat4_title">Geofazoviy Issiqlik Xaritasi</h3>
+        <p data-i18n="feat4_desc">Ko'chadan mamlakat darajasiga qadar ifloslanish qoplamalari va stantsiya klasterlash.</p>
+      </div>
+      <div class="feature-card fade-in fd1">
+        <div class="feature-icon" style="background:rgba(170,85,255,0.1);">🤖</div>
+        <h3 data-i18n="feat5_title">AI Bashorat</h3>
+        <p data-i18n="feat5_desc">10+ yillik ma'lumotlar asosida o'qitilgan ML modellari bilan 48 soatlik havo sifati bashoratlari.</p>
+      </div>
+      <div class="feature-card fade-in fd2">
+        <div class="feature-icon" style="background:rgba(85,170,255,0.1);">⚡</div>
+        <h3 data-i18n="feat6_title">REST va WebSocket API</h3>
+        <p data-i18n="feat6_desc">To'liq ishlab chiquvchi API. Python, JavaScript va Go uchun SDK-lar mavjud.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== POLLUTANTS ===================== -->
+<section id="pollutants" class="pollutants-section">
+  <div class="container">
+    <p class="section-label">// Kuzatilayotgan Ifloslantiruvchilar</p>
+    <h2 class="section-title" data-i18n="poll_title">6 Ta Asosiy Atmosfera<br>Ifloslantiruvchisi</h2>
+    <p class="section-sub" data-i18n="poll_sub">WHO tomonidan belgilangan barcha muhim havo ifloslantiruvchilari kuzatiladi.</p>
+    <div class="pollutants-grid">
+      <div class="pollutant-card fade-in" style="border-color:rgba(255,107,53,0.25);">
+        <div class="poll-formula" style="color:var(--accent-orange);">PM2.5</div>
+        <div class="poll-full" data-i18n="pm25_full">Nozik zarrachalar (&lt;2.5μm)</div>
+        <p class="poll-desc" data-i18n="pm25_desc">O'pka to'qimasiga kirib, qon oqimiga o'tadigan mikroskopik zarrachalar. AQI indeksining asosiy ko'rsatkichi.</p>
+        <div class="poll-danger"><span style="font-size:0.68rem;color:var(--text-muted);" data-i18n="danger">Xavf darajasi</span><div class="d-bar"><div class="d-fill" style="width:90%;background:linear-gradient(90deg,var(--accent-yellow),var(--accent-red));"></div></div><span style="color:var(--accent-orange);" data-i18n="high">YUQORI</span></div>
+      </div>
+      <div class="pollutant-card fade-in fd1" style="border-color:rgba(255,214,0,0.2);">
+        <div class="poll-formula" style="color:var(--accent-yellow);">PM10</div>
+        <div class="poll-full" data-i18n="pm10_full">Qo'pol zarrachalar (&lt;10μm)</div>
+        <p class="poll-desc" data-i18n="pm10_desc">Chang, gulchangi va sanoat chiqindilaridan hosil bo'lgan yirikroq zarrachalar. Nafas yo'llarini qo'zg'atadi.</p>
+        <div class="poll-danger"><span style="font-size:0.68rem;color:var(--text-muted);" data-i18n="danger">Xavf darajasi</span><div class="d-bar"><div class="d-fill" style="width:65%;background:linear-gradient(90deg,var(--accent-green),var(--accent-yellow));"></div></div><span style="color:var(--accent-yellow);" data-i18n="medium">O'RTA</span></div>
+      </div>
+      <div class="pollutant-card fade-in fd2" style="border-color:rgba(0,229,255,0.2);">
+        <div class="poll-formula" style="color:var(--accent-cyan);">O₃</div>
+        <div class="poll-full" data-i18n="o3_full">Yer darajasidagi Ozon</div>
+        <p class="poll-desc" data-i18n="o3_desc">Quyosh nuri ta'sirida NOx va VOClar orasidagi fotokimyoviy reaktsiyalar natijasida hosil bo'ladi.</p>
+        <div class="poll-danger"><span style="font-size:0.68rem;color:var(--text-muted);" data-i18n="danger">Xavf darajasi</span><div class="d-bar"><div class="d-fill" style="width:55%;background:linear-gradient(90deg,var(--accent-cyan),var(--accent-green));"></div></div><span style="color:var(--accent-cyan);" data-i18n="medium_en">O'RTA</span></div>
+      </div>
+      <div class="pollutant-card fade-in" style="border-color:rgba(255,45,85,0.2);">
+        <div class="poll-formula" style="color:var(--accent-red);">NO₂</div>
+        <div class="poll-full" data-i18n="no2_full">Azot Dioksid</div>
+        <p class="poll-desc" data-i18n="no2_desc">Asosan avtomobil chiqindi gazlari va elektr stantsiyalaridan chiqariladi. Smog va kislotali yomg'irga hissa qo'shadi.</p>
+        <div class="poll-danger"><span style="font-size:0.68rem;color:var(--text-muted);" data-i18n="danger">Xavf darajasi</span><div class="d-bar"><div class="d-fill" style="width:80%;background:linear-gradient(90deg,var(--accent-orange),var(--accent-red));"></div></div><span style="color:var(--accent-red);" data-i18n="high">YUQORI</span></div>
+      </div>
+      <div class="pollutant-card fade-in fd1" style="border-color:rgba(170,85,255,0.2);">
+        <div class="poll-formula" style="color:#bb77ff;">SO₂</div>
+        <div class="poll-full" data-i18n="so2_full">Oltingugurt Dioksid</div>
+        <p class="poll-desc" data-i18n="so2_desc">Qazilma yoqilg'ini yoqish va vulqon faoliyatidan chiqariladi. Kislotali yomg'ir va nafas kasalliklariga olib keladi.</p>
+        <div class="poll-danger"><span style="font-size:0.68rem;color:var(--text-muted);" data-i18n="danger">Xavf darajasi</span><div class="d-bar"><div class="d-fill" style="width:45%;background:linear-gradient(90deg,#5566ff,#bb77ff);"></div></div><span style="color:#bb77ff;" data-i18n="low">PAST</span></div>
+      </div>
+      <div class="pollutant-card fade-in fd2" style="border-color:rgba(85,170,255,0.2);">
+        <div class="poll-formula" style="color:#55aaff;">CO</div>
+        <div class="poll-full" data-i18n="co_full">Uglerod Monoksid</div>
+        <p class="poll-desc" data-i18n="co_desc">To'liq yonmaydigan yoqilg'idan hosil bo'lgan rangsiz, hidsiz gaz. Qondagi kislorod almashinuvini buzadi.</p>
+        <div class="poll-danger"><span style="font-size:0.68rem;color:var(--text-muted);" data-i18n="danger">Xavf darajasi</span><div class="d-bar"><div class="d-fill" style="width:35%;background:linear-gradient(90deg,var(--accent-green),#55aaff);"></div></div><span style="color:#55aaff;" data-i18n="low">PAST</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RANKINGS ===================== -->
+<section id="rankings" class="rankings-section">
+  <div class="container">
+    <p class="section-label">// Global Rankings</p>
+    <h2 class="section-title fade-in" data-i18n="rank_title">Shaharlar Reytingi</h2>
+    <p class="section-sub fade-in" data-i18n="rank_sub">AQI bo'yicha eng ifloslangan va eng toza shaharlar.</p>
+    <div class="rankings-table fade-in" id="rankings-table">
+      <div class="table-header">
+        <span>#</span>
+        <span data-i18n="city">Shahar</span>
+        <span>AQI</span>
+        <span>PM2.5</span>
+        <span data-i18n="status">Status</span>
+      </div>
+      <div id="rankings-body" style="color:var(--text-muted);padding:1.5rem 1.25rem;font-size:0.88rem;">
+        <span data-i18n="loading">Yuklanmoqda...</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== AQI SCALE ===================== -->
+<section id="scale" class="scale-section">
+  <div class="container">
+    <p class="section-label">// AQI Shkalasi</p>
+    <h2 class="section-title fade-in" data-i18n="scale_title">Havo Sifati Indeksi<br>Klassifikatsiyasi</h2>
+    <div class="scale-grid">
+      <div class="scale-item fade-in" style="background:rgba(57,255,20,0.1);border:1px solid rgba(57,255,20,0.3);">
+        <div class="sc-range" style="color:var(--accent-green);">0–50</div>
+        <div class="sc-label" style="color:var(--accent-green);" data-i18n="aqi_good">Yaxshi</div>
+        <div class="sc-desc" data-i18n="aqi_good_desc">Havo sifati qoniqarli va minimal xavf tug'diradi.</div>
+      </div>
+      <div class="scale-item fade-in fd1" style="background:rgba(255,214,0,0.1);border:1px solid rgba(255,214,0,0.3);">
+        <div class="sc-range" style="color:var(--accent-yellow);">51–100</div>
+        <div class="sc-label" style="color:var(--accent-yellow);" data-i18n="aqi_moderate">O'rtacha</div>
+        <div class="sc-desc" data-i18n="aqi_moderate_desc">Qabul qilinishi mumkin; sezgir guruhlarni ta'sirlashi mumkin.</div>
+      </div>
+      <div class="scale-item fade-in fd2" style="background:rgba(255,140,0,0.1);border:1px solid rgba(255,140,0,0.3);">
+        <div class="sc-range" style="color:#ff8c00;">101–150</div>
+        <div class="sc-label" style="color:#ff8c00;" data-i18n="aqi_uss">Sezgirlar uchun zararli</div>
+        <div class="sc-desc" data-i18n="aqi_uss_desc">Sezgir guruhlar sog'liq ta'sirini sezishi mumkin.</div>
+      </div>
+      <div class="scale-item fade-in fd3" style="background:rgba(255,45,85,0.1);border:1px solid rgba(255,45,85,0.3);">
+        <div class="sc-range" style="color:var(--accent-red);">151–200</div>
+        <div class="sc-label" style="color:var(--accent-red);" data-i18n="aqi_unhealthy">Zararli</div>
+        <div class="sc-desc" data-i18n="aqi_unhealthy_desc">Barcha aholi sog'liq ta'sirini his qilishi mumkin.</div>
+      </div>
+      <div class="scale-item fade-in fd1" style="background:rgba(170,0,255,0.1);border:1px solid rgba(170,0,255,0.3);">
+        <div class="sc-range" style="color:#aa00ff;">201–300</div>
+        <div class="sc-label" style="color:#aa00ff;" data-i18n="aqi_very">Juda Zararli</div>
+        <div class="sc-desc" data-i18n="aqi_very_desc">Sog'liq ogohlantirishlari; hamma jiddiy ta'sir sezadi.</div>
+      </div>
+      <div class="scale-item fade-in fd2" style="background:rgba(180,0,0,0.15);border:1px solid rgba(180,0,0,0.4);">
+        <div class="sc-range" style="color:#ff4444;">301+</div>
+        <div class="sc-label" style="color:#ff4444;" data-i18n="aqi_haz">Xavfli</div>
+        <div class="sc-desc" data-i18n="aqi_haz_desc">Favqulodda holat; butun aholi xavf ostida.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ALERT FORM ===================== -->
+<section id="alert-section" class="alert-section">
+  <div class="container">
+    <p class="section-label">// Ogohlantirish Tizimi</p>
+    <h2 class="section-title fade-in" data-i18n="alert_title">Havo Sifati Ogohlantirishlari</h2>
+    <p class="section-sub fade-in" data-i18n="alert_sub">Belgilangan chegara oshilganda email orqali darhol ogohlantirish oling.</p>
+    <div class="alert-card fade-in" style="margin-top:2rem;">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="alert-email" data-i18n="label_email">Email manzil</label>
+          <input type="email" id="alert-email" class="form-input" placeholder="siz@email.com">
+        </div>
+        <div class="form-group">
+          <label for="alert-city" data-i18n="label_city">Shahar</label>
+          <select id="alert-city" class="form-select">
+            <option value="tashkent">🇺🇿 Toshkent</option>
+            <option value="samarkand">🇺🇿 Samarqand</option>
+            <option value="karakalpakstan">🇺🇿 Karakalpakstan</option>
+            <option value="xorazm">🇺🇿 Xorazm</option>
+            <option value="qarshi">🇺🇿 Qarshi</option>
+            <option value="andijan">🇺🇿 Andijon</option>
+            <option value="bukhara">🇺🇿 Bukhara</option>
+            <option value="namangan">🇺🇿 Namangan</option>
+            <option value="navoiy">🇺🇿 Navoiy</option>
+            <option value="fargona">🇺🇿 Farg'ona</option>
+            <option value="jizzakh">🇺🇿 Jizzax</option>
+            <option value="surkhandarya">🇺🇿 Surxondaryo</option>
+            <option value="qashqadaryo">🇺🇿 Qashqadaryo</option>
+            <option value="sirdaryo">🇺🇿 Sirdaryo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="alert-poll" data-i18n="label_poll">Ifloslantiruvchi</label>
+          <select id="alert-poll" class="form-select">
+            <option value="aqi">AQI (Umumiy indeks)</option>
+            <option value="pm25">PM2.5</option>
+            <option value="pm10">PM10</option>
+            <option value="no2">NO₂</option>
+            <option value="o3">O₃</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="alert-threshold" data-i18n="label_threshold">Chegara qiymat</label>
+          <input type="number" id="alert-threshold" class="form-input" placeholder="100" min="1" max="500">
+        </div>
+        <div class="form-group full">
+          <button class="btn-primary" onclick="submitAlert()" style="width:fit-content;">
+            🔔 <span data-i18n="alert_btn">Ogohlantirishga Obuna Bo'lish</span>
+          </button>
+        </div>
+      </div>
+      <div class="alert-response" id="alert-response"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CTA ===================== -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-box fade-in">
+      <h2 data-i18n="cta_title">Bugun Havo Sifatini<br>Kuzatishni Boshlang</h2>
+      <p data-i18n="cta_sub">Minglab atrof-muhit muhandislari, tadqiqotchilar va mutaxassislar AirWatch Pro dan foydalanadi.</p>
+      <div class="cta-actions">
+        <a href="#dashboard" class="btn-primary">🛰️ <span data-i18n="hero_cta1">Live Dashboard</span></a>
+        <a href="#api" class="btn-secondary">📡 <span data-i18n="hero_cta2">API ni Ko'rish</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo"><div class="logo-icon">🌍</div>AirWatch Pro</a>
+      <p data-i18n="footer_desc">Real vaqt atmosfera ifloslanishini kuzatish va vizualizatsiya tizimi.</p>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_product">Mahsulot</h4>
+      <ul>
+        <li><a href="#dashboard" data-i18n="nav_dashboard">Dashboard</a></li>
+        <li><a href="#features" data-i18n="nav_features">Xususiyatlar</a></li>
+        <li><a href="#scale">AQI Shkalasi</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_data">Ma'lumot Manbalari</h4>
+      <ul>
+        <li><a href="#">OpenAQ Network</a></li>
+        <li><a href="#">IQAir Stations</a></li>
+        <li><a href="#">WAQI API</a></li>
+        <li><a href="#">NASA Satellites</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4 data-i18n="footer_dev">Dasturchi</h4>
+      <ul>
+        <li><a href="#api">API Reference</a></li>
+        <li><a href="#">Python SDK</a></li>
+        <li><a href="#">JavaScript SDK</a></li>
+        <li><a href="#">Webhooks</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p data-i18n="footer_copy">© 2026 AirWatch Pro — Istamqulov Farzod Abdushurovich · DI22-11</p>
+    <div class="footer-links">
+      <a href="#" data-i18n="privacy">Maxfiylik</a>
+      <a href="#" data-i18n="terms">Shartlar</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✅</span>
+  <div class="toast-content">
+    <div class="toast-title" id="toast-title">—</div>
+    <div class="toast-msg" id="toast-msg">—</div>
+  </div>
+</div>
+
+<!-- AI Chat Modal -->
+<div class="modal" id="ai-modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title">🤖 AI Tavsiyalar</h3>
+      <button class="modal-close" onclick="closeModal('ai-modal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="ai-chat-container" id="ai-chat"></div>
+      <div class="ai-input-row">
+        <input type="text" class="ai-input" id="ai-input" placeholder="Savol yozing..." />
+        <button class="ai-send-btn" id="ai-send" onclick="sendAIMessage()">Yuborish</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Auth Modal -->
+<div class="modal" id="auth-modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title" id="auth-title">Kirish</h3>
+      <button class="modal-close" onclick="closeModal('auth-modal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuthTab('login')">Kirish</button>
+        <button class="auth-tab" onclick="switchAuthTab('register')">Ro'yxatdan o'tish</button>
+      </div>
+      
+      <!-- Login Form -->
+      <form class="login-form" id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" class="form-input" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Parol</label>
+          <input type="password" id="login-password" class="form-input" required />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Kirish</button>
+      </form>
+
+      <!-- Register Form -->
+      <form class="login-form" id="register-form" onsubmit="handleRegister(event)" style="display:none;">
+        <div class="form-group">
+          <label for="reg-name">Ism</label>
+          <input type="text" id="reg-name" class="form-input" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email</label>
+          <input type="email" id="reg-email" class="form-input" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Parol</label>
+          <input type="password" id="reg-password" class="form-input" minlength="6" required />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Ro'yxatdan o'tish</button>
+      </form>
+
+      <div class="auth-response" id="auth-response"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SCRIPTS ===================== -->
+<script>
+console.log("🚀 AirWatch Pro Script Starting...");
+// ============================================================
+// TRANSLATIONS (UZ / RU / EN)
+// ============================================================
+const TRANSLATIONS = {
+  uz: {
+    nav_dashboard:"Dashboard", nav_features:"Xususiyatlar", nav_pollutants:"Ifloslantiruvchilar",
+    nav_rankings:"Reyting", nav_alert:"🔔 Ogohlantirish",
+    hero_badge:"Real-vaqt monitoring faol",
+    hero_title1:"Atmosfera ifloslanishini", hero_title2:"Real Vaqtda Kuzating", hero_title3:"va Tahlil Qiling",
+    hero_sub:"Sun'iy intellekt asosida ishlaydi. Dunyo bo'ylab 12,000+ stantsiyadan real vaqt ma'lumotlarini qayta ishlaydi.",
+    hero_cta1:"Live Dashboard", hero_cta2:"API ni Ko'rish",
+    stat_stations:"Monitoring Stansiyalar", stat_countries:"Davlatlar", stat_uptime:"API Ishlash Vaqti", stat_update:"Yangilanish Intervali",
+    partners_label:"Dunyo bo'ylab atrof-muhit agentliklari ishonchi",
+    dash_title:"Real-Vaqt Havo Sifati\nMonitoring Markazi", dash_sub:"PM2.5, PM10, O₃, NO₂, SO₂ va CO ni dunyo bo'ylab kuzatadi.",
+    search_placeholder:"Shahar qidiring — Toshkent, Beijing, London...", search_btn:"Qidirish",
+    status_loading:"Yuklanmoqda...", select_city:"Shahar tanlang",
+    forecast_label:"7 Kunlik Bashorat", loading:"Yuklanmoqda...",
+    map_title:"Stantsiya Xaritasi", poll_breakdown:"Ifloslantiruvchilar",
+    backend:"Backend:", connected:" Ulangan", ws_status:"WebSocket:", connecting:"Ulanmoqda...",
+    last_update:"Oxirgi yangilanish:", stations_online:"Stantsiyalar online:",
+    feat_title:"Havo Sifatini Kuzatish\nuchun Barcha Vositalar", feat_sub:"OpenAQ, IQAir, WAQI va NASA tarmoqlari bilan real vaqt API integratsiyasi.",
+    feat1_title:"Real-Vaqt API Integratsiya", feat1_desc:"OpenAQ, IQAir, WAQI va NASA yo'ldoshlari bilan har 5 soniyada yangilanadi. 12,000+ stantsiya.",
+    feat2_title:"Interaktiv Vizualizatsiya", feat2_desc:"Dinamik grafiklar, issiqlik xaritalari, ifloslantiruvchi ko'rsatkichlari va tarixiy trend tahlili.",
+    feat3_title:"Ogohlantirish Tizimi", feat3_desc:"Email va webhook orqali sozlanuvchi chegara ogohlantirishlari. AI 4-6 soat oldin bashorat qiladi.",
+    feat4_title:"Geofazoviy Issiqlik Xaritasi", feat4_desc:"Ko'chadan mamlakat darajasiga qadar ifloslanish qoplamalari.",
+    feat5_title:"AI Bashorat", feat5_desc:"10+ yillik ma'lumotlar asosida o'qitilgan ML modellari bilan 48 soatlik bashoratlar.",
+    feat6_title:"REST va WebSocket API", feat6_desc:"To'liq ishlab chiquvchi API. Python, JavaScript va Go uchun SDK-lar mavjud.",
+    poll_title:"6 Ta Asosiy Atmosfera\nIfloslantiruvchisi", poll_sub:"WHO tomonidan belgilangan barcha muhim havo ifloslantiruvchilari kuzatiladi.",
+    pm25_full:"Nozik zarrachalar (<2.5μm)", pm25_desc:"O'pka to'qimasiga kirib, qon oqimiga o'tadigan mikroskopik zarrachalar.",
+    pm10_full:"Qo'pol zarrachalar (<10μm)", pm10_desc:"Chang, gulchangi va sanoat chiqindilaridan hosil bo'lgan yirikroq zarrachalar.",
+    o3_full:"Yer darajasidagi Ozon", o3_desc:"Quyosh nuri ta'sirida NOx va VOClar orasidagi fotokimyoviy reaktsiyalar natijasida hosil bo'ladi.",
+    no2_full:"Azot Dioksid", no2_desc:"Asosan avtomobil chiqindi gazlari va elektr stantsiyalaridan chiqariladi.",
+    so2_full:"Oltingugurt Dioksid", so2_desc:"Qazilma yoqilg'ini yoqish va vulqon faoliyatidan chiqariladi.",
+    co_full:"Uglerod Monoksid", co_desc:"To'liq yonmaydigan yoqilg'idan hosil bo'lgan rangsiz, hidsiz gaz.",
+    danger:"Xavf darajasi", high:"YUQORI", medium:"O'RTA", medium_en:"O'RTA", low:"PAST",
+    rank_title:"Shaharlar Reytingi", rank_sub:"AQI bo'yicha eng ifloslangan va eng toza shaharlar.",
+    city:"Shahar", status:"Status",
+    api_title:"REST va WebSocket API", api_sub:"Havo sifati ma'lumotlarini ilovalaringizga osongina integratsiya qiling.",
+    ep1:"Joriy AQI", ep2:"Tarixiy ma'lumot", ep3:"7 kunlik bashorat", ep4:"Shahar reytingi",
+    ep5:"Yaqin stantsiyalar", ep6:"Shahar qidirish", ep7:"Ogohlantirish", ep8:"Live stream",
+    scale_title:"Havo Sifati Indeksi\nKlassifikatsiyasi",
+    aqi_good:"Yaxshi", aqi_good_desc:"Havo sifati qoniqarli va minimal xavf tug'diradi.",
+    aqi_moderate:"O'rtacha", aqi_moderate_desc:"Qabul qilinishi mumkin; sezgir guruhlarni ta'sirlashi mumkin.",
+    aqi_uss:"Sezgirlar uchun zararli", aqi_uss_desc:"Sezgir guruhlar sog'liq ta'sirini sezishi mumkin.",
+    aqi_unhealthy:"Zararli", aqi_unhealthy_desc:"Barcha aholi sog'liq ta'sirini his qilishi mumkin.",
+    aqi_very:"Juda Zararli", aqi_very_desc:"Sog'liq ogohlantirishlari; hamma jiddiy ta'sir sezadi.",
+    aqi_haz:"Xavfli", aqi_haz_desc:"Favqulodda holat; butun aholi xavf ostida.",
+    alert_title:"Havo Sifati Ogohlantirishlari", alert_sub:"Belgilangan chegara oshilganda email orqali darhol ogohlantirish oling.",
+    label_email:"Email manzil", label_city:"Shahar", label_poll:"Ifloslantiruvchi", label_threshold:"Chegara qiymat",
+    alert_btn:"Ogohlantirishga Obuna Bo'lish",
+    cta_title:"Bugun Havo Sifatini\nKuzatishni Boshlang", cta_sub:"Minglab atrof-muhit muhandislari, tadqiqotchilar va mutaxassislar AirWatch Pro dan foydalanadi.",
+    footer_desc:"Real vaqt atmosfera ifloslanishini kuzatish va vizualizatsiya tizimi.",
+    footer_product:"Mahsulot", footer_data:"Ma'lumot Manbalari", footer_dev:"Dasturchi",
+    footer_copy:"© 2026 AirWatch Pro — Istamqulov Farzod Abdushurovich · DI22-11",
+    privacy:"Maxfiylik", terms:"Shartlar",
+    ai_btn:"AI", login:"Kirish", logout:"Chiqish",
+  },
+  ru: {
+    nav_dashboard:"Панель", nav_features:"Функции", nav_pollutants:"Загрязнители",
+    nav_rankings:"Рейтинг", nav_alert:"🔔 Оповещения",
+    hero_badge:"Мониторинг в реальном времени активен",
+    hero_title1:"Загрязнение атмосферы", hero_title2:"Мониторинг в реальном", hero_title3:"времени и анализ",
+    hero_sub:"Работает на основе ИИ. Обрабатывает данные в реальном времени с 12 000+ станций по всему миру.",
+    hero_cta1:"Live Dashboard", hero_cta2:"Документация API",
+    stat_stations:"Станции мониторинга", stat_countries:"Стран охвачено", stat_uptime:"Время работы API", stat_update:"Интервал обновления",
+    partners_label:"Доверяют экологические агентства по всему миру",
+    dash_title:"Центр мониторинга\nкачества воздуха", dash_sub:"Отслеживает PM2.5, PM10, O₃, NO₂, SO₂ и CO по всему миру.",
+    search_placeholder:"Поиск города — Ташкент, Пекин, Лондон...", search_btn:"Поиск",
+    status_loading:"Загрузка...", select_city:"Выберите город",
+    forecast_label:"7-дневный прогноз", loading:"Загрузка...",
+    map_title:"Карта станций", poll_breakdown:"Загрязнители",
+    backend:"Сервер:", connected:" Подключён", ws_status:"WebSocket:", connecting:"Подключение...",
+    last_update:"Последнее обновление:", stations_online:"Станций онлайн:",
+    feat_title:"Все инструменты для\nмониторинга качества воздуха", feat_sub:"Интеграция в реальном времени с OpenAQ, IQAir, WAQI и NASA.",
+    feat1_title:"Интеграция API в реальном времени", feat1_desc:"Обновляется каждые 5 секунд с OpenAQ, IQAir, WAQI и спутниками NASA. 12 000+ станций.",
+    feat2_title:"Интерактивная визуализация", feat2_desc:"Динамические графики, тепловые карты, показатели загрязнителей и анализ исторических трендов.",
+    feat3_title:"Система оповещений", feat3_desc:"Настраиваемые пороговые оповещения по email и webhook. ИИ прогнозирует за 4-6 часов.",
+    feat4_title:"Геопространственные тепловые карты", feat4_desc:"Интерактивные карты с наложением загрязнения от улицы до страны.",
+    feat5_title:"ИИ-прогнозирование", feat5_desc:"Модели ML обученные на 10+ лет исторических данных для 48-часовых прогнозов.",
+    feat6_title:"REST и WebSocket API", feat6_desc:"Полный API для разработчиков. SDK для Python, JavaScript и Go.",
+    poll_title:"6 ключевых атмосферных\nзагрязнителей", poll_sub:"Отслеживаются все приоритетные загрязнители воздуха по версии ВОЗ.",
+    pm25_full:"Мелкие частицы (<2.5мкм)", pm25_desc:"Микроскопические частицы, проникающие в ткани лёгких и попадающие в кровь.",
+    pm10_full:"Крупные частицы (<10мкм)", pm10_desc:"Более крупные частицы из пыли, пыльцы и промышленных выбросов.",
+    o3_full:"Приземный озон", o3_desc:"Образуется в результате фотохимических реакций между NOx и VOC на солнечном свете.",
+    no2_full:"Диоксид азота", no2_desc:"Выбрасывается преимущественно выхлопными газами автомобилей и электростанциями.",
+    so2_full:"Диоксид серы", so2_desc:"Выделяется при сжигании ископаемого топлива и вулканической деятельности.",
+    co_full:"Монооксид углерода", co_desc:"Бесцветный газ без запаха от неполного сгорания топлива.",
+    danger:"Уровень опасности", high:"ВЫСОКИЙ", medium:"СРЕДНИЙ", medium_en:"СРЕДНИЙ", low:"НИЗКИЙ",
+    rank_title:"Рейтинг городов", rank_sub:"Самые загрязнённые и самые чистые города по индексу AQI.",
+    city:"Город", status:"Статус",
+    api_title:"REST и WebSocket API", api_sub:"Легко интегрируйте данные о качестве воздуха в свои приложения.",
+    ep1:"Текущий AQI", ep2:"Исторические данные", ep3:"7-дневный прогноз", ep4:"Рейтинг городов",
+    ep5:"Ближайшие станции", ep6:"Поиск города", ep7:"Оповещения", ep8:"Live stream",
+    scale_title:"Классификация индекса\nкачества воздуха",
+    aqi_good:"Хорошо", aqi_good_desc:"Качество воздуха удовлетворительное и представляет минимальный риск.",
+    aqi_moderate:"Умеренный", aqi_moderate_desc:"Допустимое качество; может влиять на чувствительные группы.",
+    aqi_uss:"Нездоровый (чувствит.)", aqi_uss_desc:"Чувствительные группы могут испытывать последствия для здоровья.",
+    aqi_unhealthy:"Нездоровый", aqi_unhealthy_desc:"Все могут испытывать последствия для здоровья.",
+    aqi_very:"Очень нездоровый", aqi_very_desc:"Предупреждения о здоровье; все серьёзно пострадают.",
+    aqi_haz:"Опасный", aqi_haz_desc:"Чрезвычайное положение; всё население под угрозой.",
+    alert_title:"Оповещения о качестве воздуха", alert_sub:"Получайте мгновенные оповещения на email при превышении установленного порога.",
+    label_email:"Email адрес", label_city:"Город", label_poll:"Загрязнитель", label_threshold:"Пороговое значение",
+    alert_btn:"Подписаться на оповещение",
+    cta_title:"Начните мониторинг\nкачества воздуха сегодня", cta_sub:"Тысячи экологических инженеров, исследователей и специалистов используют AirWatch Pro.",
+    footer_desc:"Система мониторинга и визуализации загрязнения атмосферы в реальном времени.",
+    footer_product:"Продукт", footer_data:"Источники данных", footer_dev:"Разработчик",
+    footer_copy:"© 2026 AirWatch Pro — Istamqulov Farzod Abdushurovich · DI22-11",
+    privacy:"Конфиденциальность", terms:"Условия",
+  },
+  en: {
+    nav_dashboard:"Dashboard", nav_features:"Features", nav_pollutants:"Pollutants",
+    nav_rankings:"Rankings", nav_alert:"🔔 Alerts",
+    hero_badge:"Real-time monitoring active",
+    hero_title1:"Detect & Monitor", hero_title2:"Atmospheric Pollution", hero_title3:"in Real Time",
+    hero_sub:"AI-powered system processing real-time data from 12,000+ stations worldwide.",
+    hero_cta1:"Live Dashboard", hero_cta2:"Explore API",
+    stat_stations:"Monitoring Stations", stat_countries:"Countries Covered", stat_uptime:"API Uptime", stat_update:"Update Interval",
+    partners_label:"Trusted by environmental agencies & research institutions worldwide",
+    dash_title:"Real-Time Air Quality\nMonitoring Hub", dash_sub:"Tracks PM2.5, PM10, O₃, NO₂, SO₂ and CO across global stations.",
+    search_placeholder:"Search any city — Tashkent, Beijing, London...", search_btn:"Search",
+    status_loading:"Loading...", select_city:"Select a city",
+    forecast_label:"7-Day Forecast", loading:"Loading...",
+    map_title:"Station Map", poll_breakdown:"Pollutant Breakdown",
+    backend:"Backend:", connected:" Connected", ws_status:"WebSocket:", connecting:"Connecting...",
+    last_update:"Last update:", stations_online:"Stations online:",
+    feat_title:"Everything You Need to\nMonitor Air Quality", feat_sub:"Built on real-time API integrations with OpenAQ, IQAir, WAQI, and NASA networks.",
+    feat1_title:"Real-Time API Integration", feat1_desc:"Pulls live data from OpenAQ, IQAir, WAQI & NASA satellites every 5 seconds. 12,000+ stations.",
+    feat2_title:"Interactive Visualizations", feat2_desc:"Dynamic charts, heatmaps, pollutant gauges, and historical trend analysis.",
+    feat3_title:"Smart Alerts System", feat3_desc:"Configurable threshold alerts via email and webhooks. AI forecasts spikes 4-6 hours ahead.",
+    feat4_title:"Geospatial Heatmaps", feat4_desc:"Interactive maps with pollution overlays from street to country level granularity.",
+    feat5_title:"AI-Powered Forecasting", feat5_desc:"ML models trained on 10+ years of data for accurate 48-hour predictions.",
+    feat6_title:"REST & WebSocket API", feat6_desc:"Full developer API with SDKs for Python, JavaScript, and Go.",
+    poll_title:"6 Key Atmospheric\nPollutants Tracked", poll_sub:"Comprehensive coverage of all WHO-designated priority air pollutants.",
+    pm25_full:"Fine Particulate Matter (<2.5μm)", pm25_desc:"Microscopic particles penetrating deep into lung tissue and entering the bloodstream.",
+    pm10_full:"Coarse Particulate Matter (<10μm)", pm10_desc:"Larger particles from dust, pollen, and industrial emissions causing respiratory irritation.",
+    o3_full:"Ground-Level Ozone", o3_desc:"Formed by photochemical reactions between NOx and VOCs in sunlight. Peaks on hot afternoons.",
+    no2_full:"Nitrogen Dioxide", no2_desc:"Emitted primarily from vehicle exhaust and power plants. Contributes to smog and acid rain.",
+    so2_full:"Sulfur Dioxide", so2_desc:"Released from burning fossil fuels and volcanic activity. Causes acid rain.",
+    co_full:"Carbon Monoxide", co_desc:"Colorless, odorless gas from incomplete combustion. Prevents blood oxygen uptake.",
+    danger:"Danger Level", high:"HIGH", medium:"MED", medium_en:"MED", low:"LOW",
+    rank_title:"City Rankings", rank_sub:"Most polluted and cleanest cities by AQI index.",
+    city:"City", status:"Status",
+    api_title:"REST & WebSocket API", api_sub:"Integrate real-time air quality data into your applications with our simple API.",
+    ep1:"Current AQI", ep2:"Historical data", ep3:"7-day forecast", ep4:"City rankings",
+    ep5:"Nearby stations", ep6:"City search", ep7:"Alerts", ep8:"Live stream",
+    scale_title:"Air Quality Index\nClassification",
+    aqi_good:"Good", aqi_good_desc:"Air quality is satisfactory and poses little or no risk.",
+    aqi_moderate:"Moderate", aqi_moderate_desc:"Acceptable quality; may affect unusually sensitive groups.",
+    aqi_uss:"Unhealthy (Sensitive)", aqi_uss_desc:"Sensitive groups may experience health effects.",
+    aqi_unhealthy:"Unhealthy", aqi_unhealthy_desc:"Everyone may begin to experience health effects.",
+    aqi_very:"Very Unhealthy", aqi_very_desc:"Health warnings; everyone may experience serious effects.",
+    aqi_haz:"Hazardous", aqi_haz_desc:"Emergency conditions; entire population at risk.",
+    alert_title:"Air Quality Alerts", alert_sub:"Get instant email notifications when pollution exceeds your threshold.",
+    label_email:"Email address", label_city:"City", label_poll:"Pollutant", label_threshold:"Threshold value",
+    alert_btn:"Subscribe to Alert",
+    cta_title:"Start Monitoring Air\nQuality Today", cta_sub:"Join thousands of environmental engineers, researchers using AirWatch Pro.",
+    footer_desc:"Advanced real-time atmospheric pollution detection and visualization system.",
+    footer_product:"Product", footer_data:"Data Sources", footer_dev:"Developer",
+    footer_copy:"© 2026 AirWatch Pro — Istamqulov Farzod Abdushurovich · DI22-11",
+    privacy:"Privacy", terms:"Terms",
+  }
+};
+
+let currentLang = 'uz';
+
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('aw-lang', lang);
+  document.querySelector('html').setAttribute('lang', lang);
+
+  // Update all elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (TRANSLATIONS[lang][key] !== undefined) {
+      el.textContent = TRANSLATIONS[lang][key];
+    }
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (TRANSLATIONS[lang][key]) el.placeholder = TRANSLATIONS[lang][key];
+  });
+
+  // Update lang buttons
+  document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    if (btn.textContent === lang.toUpperCase()) btn.classList.add('active');
+  });
+}
+
+// ============================================================
+// THEME TOGGLE
+// ============================================================
+const themeToggle = document.getElementById('themeToggle');
+let isDark = true;
+
+function applyTheme(dark) {
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  localStorage.setItem('aw-theme', dark ? 'dark' : 'light');
+  isDark = dark;
+  setTimeout(() => { drawMap(); }, 50);
+}
+
+themeToggle.addEventListener('click', () => applyTheme(!isDark));
+
+// ============================================================
+// BACKGROUND CANVAS
+// ============================================================
+(function() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, pts = [];
+
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  function spawn() {
+    pts = [];
+    const n = Math.floor(W*H/15000);
+    for (let i=0;i<n;i++) pts.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+0.3,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,a:Math.random()*.4+.1});
+  }
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    const theme = document.documentElement.getAttribute('data-theme');
+    const base = theme==='light' ? '0,119,204' : '0,229,255';
+    pts.forEach(p => {
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${base},${p.a})`;ctx.fill();
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+    });
+    for(let i=0;i<pts.length;i++){for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<110){ctx.strokeStyle=`rgba(${base},${(1-d/110)*.06})`;ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();}
+    }}
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',()=>{resize();spawn();});
+  resize();spawn();draw();
+})();
+
+// ============================================================
+// CHART DRAWING
+// ============================================================
+let currentRange = '24h';
+let currentCityId = 'tashkent';
+
+function drawChart(data) {
+  const canvas = document.getElementById('main-chart');
+  canvas.width = canvas.offsetWidth || canvas.parentElement.offsetWidth;
+  canvas.height = 190;
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  const pad={top:12,right:12,bottom:34,left:38};
+  const cW=W-pad.left-pad.right, cH=H-pad.top-pad.bottom;
+  ctx.clearRect(0,0,W,H);
+
+  const aqis=data.map(d=>d.aqi);
+  const maxV=Math.max(...aqis)*1.12, minV=0;
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  const gridColor=dark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.06)';
+  const labelColor=dark?'rgba(255,255,255,0.3)':'rgba(0,0,0,0.4)';
+  const accentColor=dark?'rgba(0,229,255,':'rgba(0,119,204,';
+
+  for(let i=0;i<=4;i++){
+    const y=pad.top+cH-(i/4)*cH;
+    ctx.strokeStyle=gridColor;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(W-pad.right,y);ctx.stroke();
+    ctx.fillStyle=labelColor;ctx.font='9px JetBrains Mono,monospace';ctx.textAlign='right';
+    ctx.fillText(Math.round(minV+(maxV-minV)*i/4),pad.left-4,y+3);
+  }
+
+  const gX=i=>pad.left+(i/(data.length-1))*cW;
+  const gY=v=>pad.top+cH-((v-minV)/(maxV-minV))*cH;
+
+  const grad=ctx.createLinearGradient(0,pad.top,0,H-pad.bottom);
+  grad.addColorStop(0,accentColor+'0.3)');
+  grad.addColorStop(1,accentColor+'0.01)');
+
+  ctx.beginPath();ctx.moveTo(gX(0),gY(aqis[0]));
+  for(let i=1;i<data.length;i++){ctx.bezierCurveTo(gX(i-.5),gY(aqis[i-1]),gX(i-.5),gY(aqis[i]),gX(i),gY(aqis[i]));}
+  ctx.lineTo(gX(data.length-1),H-pad.bottom);ctx.lineTo(gX(0),H-pad.bottom);ctx.closePath();
+  ctx.fillStyle=grad;ctx.fill();
+
+  ctx.beginPath();ctx.moveTo(gX(0),gY(aqis[0]));
+  for(let i=1;i<data.length;i++){ctx.bezierCurveTo(gX(i-.5),gY(aqis[i-1]),gX(i-.5),gY(aqis[i]),gX(i),gY(aqis[i]));}
+  ctx.strokeStyle=dark?'rgba(0,229,255,0.9)':'rgba(0,119,204,0.8)';
+  ctx.lineWidth=2;ctx.stroke();
+
+  const step=Math.ceil(data.length/8);
+  ctx.fillStyle=labelColor;ctx.font='9px JetBrains Mono,monospace';ctx.textAlign='center';
+  for(let i=0;i<data.length;i+=step){ctx.fillText(data[i].label,gX(i),H-pad.bottom+14);}
+
+  // Last point dot
+  const lx=gX(data.length-1),ly=gY(aqis[data.length-1]);
+  ctx.beginPath();ctx.arc(lx,ly,5,0,Math.PI*2);
+  ctx.fillStyle=dark?'#00e5ff':'#0077cc';ctx.fill();
+}
+
+function makeChartData(profile, range) {
+  const pts = range==='24h'?24:range==='7d'?7:30;
+  const labels = range==='24h'?Array.from({length:24},(_,i)=>`${i}:00`):range==='7d'?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:Array.from({length:30},(_,i)=>`D${i+1}`);
+  return Array.from({length:pts},(_,i)=>({
+    label:labels[i]||`${i}`,
+    aqi:Math.max(10,Math.min(350,profile.aqi+Math.sin(i*.6)*25+(Math.random()-.5)*35))
+  }));
+}
+
+function switchRange(range, btn) {
+  document.querySelectorAll('.ctrl-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentRange=range;
+  const p=CITY_PROFILES_FE[currentCityId]||CITY_PROFILES_FE.tashkent;
+  drawChart(makeChartData(p,range));
+}
+
+// ============================================================
+// MAP CANVAS
+// ============================================================
+const CITY_POSITIONS = {
+  'tashkent':    {x:.52,y:.40,aqi:145,c:'#ff6b35'},
+  'samarkand':   {x:.46,y:.52,aqi:78, c:'#39ff14'},
+  'namangan':    {x:.57,y:.35,aqi:118,c:'#ff8c00'},
+  'fergana':     {x:.58,y:.44,aqi:95, c:'#ffd600'},
+  'bukhara':     {x:.38,y:.50,aqi:62, c:'#39ff14'},
+  'xorazm':      {x:.40,y:.42,aqi:88, c:'#ffd600'},
+  'navoiy':      {x:.52,y:.48,aqi:78, c:'#39ff14'},
+  'qarshi':      {x:.45,y:.45,aqi:110, c:'#ff8c00'},
+  'andijan':     {x:.53,y:.38,aqi:105, c:'#ff8c00'},
+  'fargona':     {x:.56,y:.42,aqi:92, c:'#ffd600'},
+  'jizzakh':     {x:.51,y:.32,aqi:88, c:'#ffd600'},
+  'surkhandarya':{x:.47,y:.52,aqi:92, c:'#ffd600'},
+  'karakalpakstan': {x:.45,y:.48,aqi:78, c:'#39ff14'},
+  'beijing':     {x:.80,y:.35,aqi:187,c:'#ff2d55'},
+  'new-delhi':   {x:.63,y:.52,aqi:215,c:'#aa00ff'},
+  'london':      {x:.28,y:.22,aqi:48, c:'#39ff14'},
+  'los-angeles': {x:.08,y:.40,aqi:91, c:'#ffd600'},
+  'tokyo':       {x:.88,y:.37,aqi:52, c:'#39ff14'},
+  'moscow':      {x:.48,y:.18,aqi:72, c:'#ffd600'},
+  'paris':       {x:.30,y:.27,aqi:55, c:'#39ff14'},
+  'new-york':    {x:.16,y:.33,aqi:67, c:'#39ff14'},
+  'dubai':       {x:.57,y:.60,aqi:88, c:'#ffd600'},
+  'sydney':      {x:.85,y:.72,aqi:32, c:'#39ff14'},
+};
+
+function drawMap() {
+  const canvas=document.getElementById('map-canvas');
+  if(!canvas){console.error('Canvas not found');return;}
+  const parent=canvas.parentElement;
+  canvas.width=parent.clientWidth||parent.offsetWidth||330;
+  canvas.height=180;
+  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,dark?'#021420':'#e8f4ff');
+  bg.addColorStop(1,dark?'#041825':'#d4eeff');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=dark?'rgba(0,229,255,0.06)':'rgba(0,119,204,0.08)';
+  ctx.lineWidth=.5;
+  for(let x=0;x<W;x+=18){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=18){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  if(typeof CITY_POSITIONS==='undefined'){console.error('CITY_POSITIONS undefined');return;}
+  Object.entries(CITY_POSITIONS).forEach(([id,p])=>{
+    const x=p.x*W,y=p.y*H,r=parseInt(p.c.slice(1,3),16),g=parseInt(p.c.slice(3,5),16),b=parseInt(p.c.slice(5,7),16);
+    const grad=ctx.createRadialGradient(x,y,0,x,y,55);
+    grad.addColorStop(0,`rgba(${r},${g},${b},${dark?.25:.15})`);
+    grad.addColorStop(1,`rgba(${r},${g},${b},0)`);
+    ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  });
+  Object.entries(CITY_POSITIONS).forEach(([id,p])=>{
+    const x=p.x*W,y=p.y*H,isSelected=id===currentCityId;
+    ctx.beginPath();ctx.arc(x,y,isSelected?6:4,0,Math.PI*2);
+    ctx.fillStyle=p.c;
+    if(dark){ctx.shadowColor=p.c;ctx.shadowBlur=isSelected?14:8;}
+    ctx.fill();ctx.shadowBlur=0;
+    if(dark&&isSelected){
+      const r=parseInt(p.c.slice(1,3),16),g=parseInt(p.c.slice(3,5),16),b=parseInt(p.c.slice(5,7),16);
+      ctx.strokeStyle=`rgba(${r},${g},${b},.4)`;ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.stroke();
+    }
+  });
+  ctx.fillStyle=dark?'#39ff14':'#1a8f00';
+  ctx.font='9px "JetBrains Mono",monospace';
+  ctx.fillText('● LIVE',W-45,15);
+  console.log('✅ Map drawn:',W,'x',H);
+}
+
+// ============================================================
+// CITY DATA & API INTEGRATION
+// ============================================================
+const API_BASE = 'http://localhost:3000';
+const CITY_PROFILES_FE = {
+  'tashkent':    {aqi:145,pm25:58,pm10:94,o3:42,no2:82,so2:15,co:0.8,flag:'🇺🇿',name:'Toshkent, O\'zbekiston'},
+  'qaraqalpakstan': {aqi:78,pm25:22,pm10:45,o3:38,no2:41,so2:8,co:0.4,flag:'🇺🇿',name:'Qoraqalpog\'iston, O\'zbekiston'},
+  'xorazm':      {aqi:88,pm25:25,pm10:68,o3:58,no2:38,so2:11,co:0.4,flag:'🇺🇿',name:'Xorazm, O\'zbekiston'},
+  'navoiy':      {aqi:78,pm25:22,pm10:45,o3:38,no2:41,so2:8,co:0.4,flag:'🇺🇿',name:'Navoiy, O\'zbekiston'},
+  'samarkand':   {aqi:78,pm25:22,pm10:45,o3:38,no2:41,so2:8,co:0.4,flag:'🇺🇿',name:'Samarqand, O\'zbekiston'},
+  'jizzakh':     {aqi:78,pm25:22,pm10:45,o3:38,no2:41,so2:8,co:0.4,flag:'🇺🇿',name:'Jizzax, O\'zbekiston'},
+  'qashqadaryo':   {aqi:110,pm25:35,pm10:60,o3:40,no2:50,so2:10,co:0.5,flag:'🇺🇿',name:'Qashqadaryo, O\'zbekiston'},
+  'surkhandarya':   {aqi:92,pm25:28,pm10:50,o3:45,no2:42,so2:9,co:0.4,flag:'🇺🇿',name:'Surxondaryo, O\'zbekiston'},
+  'sirdaryo':   {aqi:78,pm25:22,pm10:45,o3:38,no2:41,so2:8,co:0.4,flag:'🇺🇿',name:'Sirdaryo, O\'zbekiston'},
+  'namangan':    {aqi:118,pm25:44,pm10:72,o3:35,no2:64,so2:12,co:0.6,flag:'🇺🇿',name:'Namangan, O\'zbekiston'},
+  'fergana':     {aqi:95,pm25:31,pm10:58,o3:40,no2:55,so2:9,co:0.5,flag:'🇺🇿',name:'Farg\'ona, O\'zbekiston'},
+  'bukhara':     {aqi:62,pm25:18,pm10:38,o3:45,no2:32,so2:6,co:0.3,flag:'🇺🇿',name:'Buxoro, O\'zbekiston'},
+  'beijing':     {aqi:187,pm25:94,pm10:143,o3:56,no2:110,so2:28,co:1.4,flag:'🇨🇳',name:'Beijing, Xitoy'},
+  'new-delhi':   {aqi:215,pm25:125,pm10:187,o3:61,no2:96,so2:22,co:1.8,flag:'🇮🇳',name:'New Delhi, Hindiston'},
+  'london':      {aqi:48,pm25:10,pm10:18,o3:69,no2:33,so2:5,co:0.3,flag:'🇬🇧',name:'London, Britaniya'},
+  'los-angeles': {aqi:91,pm25:22,pm10:39,o3:112,no2:44,so2:9,co:0.6,flag:'🇺🇸',name:'Los Angeles, AQSh'},
+  'tokyo':       {aqi:52,pm25:11,pm10:21,o3:55,no2:28,so2:4,co:0.2,flag:'🇯🇵',name:'Tokio, Yaponiya'},
+  'moscow':      {aqi:72,pm25:18,pm10:34,o3:47,no2:52,so2:10,co:0.5,flag:'🇷🇺',name:'Moskva, Rossiya'},
+  'dubai':       {aqi:88,pm25:25,pm10:68,o3:58,no2:38,so2:11,co:0.4,flag:'🇦🇪',name:'Dubai, BAA'},
+  'paris':       {aqi:55,pm25:12,pm10:22,o3:71,no2:35,so2:6,co:0.3,flag:'🇫🇷',name:'Parij, Fransiya'},
+  'new-york':    {aqi:67,pm25:16,pm10:28,o3:88,no2:48,so2:7,co:0.4,flag:'🇺🇸',name:'Nyu-York, AQSh'},
+  'sydney':      {aqi:32,pm25:7,pm10:14,o3:44,no2:21,so2:3,co:0.2,flag:'🇦🇺',name:'Sidni, Avstraliya'},
+};
+
+function noise(v,p=0.08){return Math.max(0,+(v*(1+(Math.random()-.5)*p)).toFixed(1));}
+
+function getCategory(aqi) {
+  if(aqi<=50)  return{color:'var(--accent-green)',   label:{uz:'Yaxshi',ru:'Хорошо',en:'Good'}};
+  if(aqi<=100) return{color:'var(--accent-yellow)',  label:{uz:"O'rtacha",ru:'Умеренный',en:'Moderate'}};
+  if(aqi<=150) return{color:'#ff8c00',               label:{uz:'Sezgirlar uchun',ru:'Нездоровый*',en:'Unhealthy (Sensitive)'}};
+  if(aqi<=200) return{color:'var(--accent-red)',     label:{uz:'Zararli',ru:'Нездоровый',en:'Unhealthy'}};
+  if(aqi<=300) return{color:'#aa00ff',               label:{uz:'Juda Zararli',ru:'Очень нездоровый',en:'Very Unhealthy'}};
+  return        {color:'#ff4444',                    label:{uz:'Xavfli',ru:'Опасный',en:'Hazardous'}};
+}
+
+// Attempt real API, fallback to local simulation
+async function fetchCityData(cityId) {
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/air-quality/${cityId}`, {signal: AbortSignal.timeout(2000)});
+    if(res.ok) {
+      const json = await res.json();
+      document.getElementById('backend-status').innerHTML = '●<span data-i18n="connected"> Ulangan</span>';
+      document.getElementById('backend-status').style.color = 'var(--accent-green)';
+      document.getElementById('ws-status').textContent = 'Active';
+      document.getElementById('ws-status').style.color = 'var(--accent-green)';
+      return json.data;
+    }
+  } catch(e) {}
+  // Fallback: simulate
+  const p = CITY_PROFILES_FE[cityId] || CITY_PROFILES_FE.tashkent;
+  document.getElementById('backend-status').innerHTML = '● Demo Mode';
+  document.getElementById('backend-status').style.color = 'var(--accent-yellow)';
+  return { aqi:Math.round(noise(p.aqi)), pm25:noise(p.pm25), pm10:noise(p.pm10), o3:noise(p.o3), no2:noise(p.no2), so2:noise(p.so2), co:noise(p.co) };
+}
+
+async function fetchForecast(cityId) {
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/forecast/${cityId}`, {signal: AbortSignal.timeout(2000)});
+    if(res.ok){ const j=await res.json(); return j.data; }
+  } catch(e) {}
+  const p=CITY_PROFILES_FE[cityId]||CITY_PROFILES_FE.tashkent;
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  return Array.from({length:7},(_,i)=>{
+    const f=.7+Math.random()*.6;
+    return {day:days[i],aqi:Math.round(p.aqi*f),weather:['☀️','⛅','🌤️','🌧️','🌤️'][Math.floor(Math.random()*5)]};
+  });
+}
+
+async function fetchRankings() {
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/rankings?limit=10`, {signal: AbortSignal.timeout(2000)});
+    if(res.ok){ const j=await res.json(); return j.data; }
+  } catch(e) {}
+  return Object.entries(CITY_PROFILES_FE).sort((a,b)=>b[1].aqi-a[1].aqi).slice(0,10).map(([id,p],i)=>({
+    id, name:p.flag+' '+p.name.split(',')[0], country:p.name.split(',')[1]||'', reading:{aqi:Math.round(noise(p.aqi)),pm25:noise(p.pm25)}
+  }));
+}
+
+async function fetchGlobalStats() {
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/stats`, {signal: AbortSignal.timeout(2000)});
+    if(res.ok){ const j=await res.json(); document.getElementById('stations-count').textContent=j.global.stations_online; return; }
+  } catch(e) {}
+  document.getElementById('stations-count').textContent = '15';
+}
+
+// Load city data into dashboard
+async function loadCity(cityId) {
+  currentCityId = cityId;
+  const profile = CITY_PROFILES_FE[cityId] || CITY_PROFILES_FE.tashkent;
+
+  // Save to localStorage
+  saveLastCity(cityId);
+
+  document.getElementById('city-search').value = profile.name;
+  document.getElementById('chart-loc').innerHTML = `📍 ${profile.flag} ${profile.name} — AQI <button onclick="toggleFavorite('${cityId}')" style="background:transparent;border:none;font-size:1.2rem;cursor:pointer;margin-left:0.5rem;" title="Sevimliga qo'shish">${isFavorite(cityId) ? '⭐' : '☆'}</button>`;
+
+  const data = await fetchCityData(cityId);
+  const cat = getCategory(data.aqi);
+
+  // Update metrics
+  document.getElementById('m-aqi').innerHTML = `${data.aqi} <span class="m-unit">AQI</span>`;
+  document.getElementById('m-aqi-status').innerHTML = `<span class="dot" style="background:${cat.color};color:${cat.color};"></span><span style="color:${cat.color};">${cat.label[currentLang]}</span>`;
+  document.getElementById('m-pm25').innerHTML = `${data.pm25} <span class="m-unit">μg/m³</span>`;
+  document.getElementById('m-pm10').innerHTML = `${data.pm10} <span class="m-unit">μg/m³</span>`;
+  document.getElementById('m-no2').innerHTML = `${data.no2} <span class="m-unit">μg/m³</span>`;
+  document.getElementById('m-aqi-trend').textContent = Math.random()>.5?`▲ +${Math.floor(Math.random()*15)}`:`▼ -${Math.floor(Math.random()*10)}`;
+  document.getElementById('m-pm25-trend').textContent = `▼ -${(Math.random()*5).toFixed(1)} past hour`;
+  document.getElementById('m-pm10-trend').textContent = `▲ +${(Math.random()*8).toFixed(1)} past hour`;
+  document.getElementById('m-no2-trend').textContent = `▲ +${(Math.random()*7).toFixed(1)} past hour`;
+  document.getElementById('last-update-time').textContent = new Date().toLocaleTimeString();
+
+  // Weather data display (if available)
+  const weatherEl = document.getElementById('weather-info');
+  if (weatherEl && profile.temp !== undefined) {
+    weatherEl.innerHTML = `
+      <span style="margin-right:1rem;">🌡️ ${profile.temp}°C</span>
+      <span style="margin-right:1rem;">💧 ${profile.hum}%</span>
+      <span>💨 ${profile.wind} m/s</span>
+    `;
+    weatherEl.style.display = 'flex';
+  }
+
+  // Pollutant bars
+  const setBar = (id,val,max) => {
+    document.getElementById(`pf-${id}`).style.width = `${Math.min(100,(val/max)*100)}%`;
+    document.getElementById(`pv-${id}`).textContent = val + (id==='co'?' mg':' μg');
+  };
+  setBar('pm25',data.pm25,200); setBar('pm10',data.pm10,200);
+  setBar('o3',data.o3,200); setBar('no2',data.no2,200);
+  setBar('so2',data.so2,100); setBar('co',data.co,5);
+
+  // Chart
+  drawChart(makeChartData(profile, currentRange));
+
+  // Map
+  drawMap();
+
+  // Forecast
+  const forecast = await fetchForecast(cityId);
+  const fc = document.getElementById('forecast-row');
+  fc.innerHTML = forecast.map(d=>{
+    const c=getCategory(d.aqi);
+    return `<div class="fc-day"><div class="fc-day-name">${d.day}</div><div class="fc-aqi" style="color:${c.color};">${d.aqi}</div><div class="fc-weather">${d.weather||'🌤️'}</div></div>`;
+  }).join('');
+
+  showToast(`${profile.flag} ${profile.name.split(',')[0]}`,`AQI: ${data.aqi} — ${cat.label[currentLang]}`);
+}
+
+// ============================================================
+// AUTOCOMPLETE & EXPANDED CITY DATABASE
+// ============================================================
+const CITY_LIST = [
+  // O'zbekiston (barcha viloyat markazlari va yirik shaharlar)
+  { id:'tashkent',    name:'Toshkent',     full:"Toshkent, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:41.2995, lon:69.2401 },
+  { id:'samarkand',   name:'Samarqand',    full:"Samarqand, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:39.6542, lon:66.9597 },
+  { id:'bukhara',     name:'Buxoro',       full:"Buxoro, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:39.7747, lon:64.4286 },
+  { id:'namangan',    name:'Namangan',     full:"Namangan, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:41.0011, lon:71.6725 },
+  { id:'fergana',     name:"Farg'ona",     full:"Farg'ona, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:40.3842, lon:71.7843 },
+  { id:'andijan',     name:'Andijon',      full:"Andijon, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:40.7821, lon:72.3442 },
+  { id:'nukus',       name:'Nukus',        full:"Nukus, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:42.4531, lon:59.6103 },
+  { id:'urgench',     name:'Urganch',      full:"Urganch, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:41.5500, lon:60.6333 },
+  { id:'karshi',      name:'Qarshi',       full:"Qarshi, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:38.8606, lon:65.7895 },
+  { id:'termez',      name:'Termiz',       full:"Termiz, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:37.2242, lon:67.2783 },
+  { id:'jizzakh',     name:'Jizzax',       full:"Jizzax, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:40.1158, lon:67.8422 },
+  { id:'gulistan',    name:'Guliston',     full:"Guliston, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:40.4897, lon:68.7842 },
+  { id:'navoi',       name:'Navoiy',       full:"Navoiy, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:40.0844, lon:65.3792 },
+  { id:'zarafshan',   name:'Zarafshon',    full:"Zarafshon, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:41.5667, lon:64.2000 },
+  { id:'kokand',      name:'Qo\'qon',      full:"Qo'qon, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:40.5289, lon:70.9428 },
+  { id:'margilan',    name:'Marg\'ilon',   full:"Marg'ilon, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:40.4717, lon:71.7247 },
+  { id:'chirchiq',    name:'Chirchiq',     full:"Chirchiq, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:41.4694, lon:69.5828 },
+  { id:'angren',      name:'Angren',       full:"Angren, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:41.0167, lon:70.1436 },
+  { id:'khiva',       name:'Xiva',         full:"Xiva, O'zbekiston", flag:'🇺🇿', country:'UZ', lat:41.3775, lon:60.3639 },
+  
+  // Markaziy Osiyo
+  { id:'almaty',      name:'Almaty',       full:'Almaty, Qozog\'iston', flag:'🇰🇿', country:'KZ', lat:43.2220, lon:76.8512 },
+  { id:'bishkek',     name:'Bishkek',      full:'Bishkek, Qirg\'iziston', flag:'🇰🇬', country:'KG', lat:42.8746, lon:74.5698 },
+  { id:'dushanbe',    name:'Dushanbe',     full:'Dushanbe, Tojikiston', flag:'🇹🇯', country:'TJ', lat:38.5598, lon:68.7738 },
+  { id:'ashgabat',    name:'Ashgabat',     full:'Ashgabat, Turkmaniston', flag:'🇹🇲', country:'TM', lat:37.9601, lon:58.3261 },
+  
+  // Xalqaro
+  { id:'beijing',     name:'Beijing',      full:'Beijing, Xitoy', flag:'🇨🇳', country:'CN', lat:39.9042, lon:116.4074 },
+  { id:'shanghai',    name:'Shanghai',     full:'Shanghai, Xitoy', flag:'🇨🇳', country:'CN', lat:31.2304, lon:121.4737 },
+  { id:'new-delhi',   name:'New Delhi',    full:'New Delhi, Hindiston', flag:'🇮🇳', country:'IN', lat:28.6139, lon:77.2090 },
+  { id:'mumbai',      name:'Mumbai',       full:'Mumbai, Hindiston', flag:'🇮🇳', country:'IN', lat:19.0760, lon:72.8777 },
+  { id:'london',      name:'London',       full:'London, Britaniya', flag:'🇬🇧', country:'GB', lat:51.5074, lon:-0.1278 },
+  { id:'paris',       name:'Parij',        full:'Parij, Fransiya', flag:'🇫🇷', country:'FR', lat:48.8566, lon:2.3522 },
+  { id:'berlin',      name:'Berlin',       full:'Berlin, Germaniya', flag:'🇩🇪', country:'DE', lat:52.5200, lon:13.4050 },
+  { id:'rome',        name:'Rim',          full:'Rim, Italiya', flag:'🇮🇹', country:'IT', lat:41.9028, lon:12.4964 },
+  { id:'madrid',      name:'Madrid',       full:'Madrid, Ispaniya', flag:'🇪🇸', country:'ES', lat:40.4168, lon:-3.7038 },
+  { id:'moscow',      name:'Moskva',       full:'Moskva, Rossiya', flag:'🇷🇺', country:'RU', lat:55.7558, lon:37.6173 },
+  { id:'istanbul',    name:'Istanbul',     full:'Istanbul, Turkiya', flag:'🇹🇷', country:'TR', lat:41.0082, lon:28.9784 },
+  { id:'dubai',       name:'Dubai',        full:'Dubai, BAA', flag:'🇦🇪', country:'AE', lat:25.2048, lon:55.2708 },
+  { id:'cairo',       name:'Qohira',       full:'Qohira, Misr', flag:'🇪🇬', country:'EG', lat:30.0444, lon:31.2357 },
+  { id:'tokyo',       name:'Tokyo',        full:'Tokyo, Yaponiya', flag:'🇯🇵', country:'JP', lat:35.6762, lon:139.6503 },
+  { id:'seoul',       name:'Seul',         full:'Seul, Janubiy Koreya', flag:'🇰🇷', country:'KR', lat:37.5665, lon:126.9780 },
+  { id:'singapore',   name:'Singapur',     full:'Singapur', flag:'🇸🇬', country:'SG', lat:1.3521, lon:103.8198 },
+  { id:'bangkok',     name:'Bangkok',      full:'Bangkok, Tailand', flag:'🇹🇭', country:'TH', lat:13.7563, lon:100.5018 },
+  { id:'sydney',      name:'Sidni',        full:'Sidni, Avstraliya', flag:'🇦🇺', country:'AU', lat:-33.8688, lon:151.2093 },
+  { id:'melbourne',   name:'Melburn',      full:'Melburn, Avstraliya', flag:'🇦🇺', country:'AU', lat:-37.8136, lon:144.9631 },
+  { id:'new-york',    name:'Nyu-York',     full:'Nyu-York, AQSh', flag:'🇺🇸', country:'US', lat:40.7128, lon:-74.0060 },
+  { id:'los-angeles', name:'Los Angeles',  full:'Los Angeles, AQSh', flag:'🇺🇸', country:'US', lat:34.0522, lon:-118.2437 },
+  { id:'chicago',     name:'Chikago',      full:'Chikago, AQSh', flag:'🇺🇸', country:'US', lat:41.8781, lon:-87.6298 },
+  { id:'toronto',     name:'Toronto',      full:'Toronto, Kanada', flag:'🇨🇦', country:'CA', lat:43.6532, lon:-79.3832 },
+  { id:'mexico-city', name:'Mexiko',       full:'Mexiko, Meksika', flag:'🇲🇽', country:'MX', lat:19.4326, lon:-99.1332 },
+  { id:'sao-paulo',   name:'San-Paulu',    full:'San-Paulu, Braziliya', flag:'🇧🇷', country:'BR', lat:-23.5505, lon:-46.6333 },
+  { id:'buenos-aires',name:'Buenos-Ayres', full:'Buenos-Ayres, Argentina', flag:'🇦🇷', country:'AR', lat:-34.6037, lon:-58.3816 },
+  { id:'cape-town',   name:'Keyptaun',     full:'Keyptaun, JAR', flag:'🇿🇦', country:'ZA', lat:-33.9249, lon:18.4241 },
+];
+
+// Also support English & Russian names for search
+const CITY_ALIASES = {
+  'tashkent':    ['tashkent','toshkent','ташкент','toshkend'],
+  'qaraqalpakstan': ['qaraqalpakstan','karakalpakstan','қорақалпоқистон'],
+  'xorazm':      ['xorazm','xorezm','хорезм'],
+  'navoiy':      ['navoiy','navoiy','навоий'],
+  'samarkand':   ['samarkand','samarqand','самарканд'],
+  'jizzakh':     ['jizzakh','jizzax','жиззах'],
+  'qashqadaryo':   ['qashqadaryo','kashkadaryo','қашқадарё'],
+  'surkhandarya':   ['surkhandarya','surxondaryo','сурхандарё'],
+  'sirdaryo':   ['sirdaryo','sirdaryo','сирдарё'],
+  'andijan':     ['andijan','andijon','андижан'],
+  'namangan':    ['namangan','наманган'],
+  'fergana':     ['fergana','fargona','фергана'],
+  'bukhara':     ['bukhara','buxoro','бухара'],
+  'beijing':     ['beijing','pekin','пекин','china','xitoy'],
+  'new-delhi':   ['new delhi','delhi','дели','hindiston','india'],
+  'london':      ['london','лондон','britaniya','uk'],
+  'los-angeles': ['los angeles','la','лос анджелес','usa','aqsh'],
+  'tokyo':       ['tokyo','tokio','токио','japan','yaponiya'],
+  'moscow':      ['moscow','moskva','москва','россия','russia'],
+  'dubai':       ['dubai','дубай','baa','uae'],
+  'paris':       ['paris','parij','париж','france','fransiya'],
+  'new-york':    ['new york','nyu-york','нью-йорк','nyc'],
+  'sydney':      ['sydney','sidni','сидни','australia','avstraliya'],
+};
+
+let acActiveIndex = -1;
+
+function highlightMatch(text, query) {
+  if (!query) return text;
+  const idx = text.toLowerCase().indexOf(query.toLowerCase());
+  if (idx === -1) return text;
+  return text.slice(0, idx) + '<mark>' + text.slice(idx, idx + query.length) + '</mark>' + text.slice(idx + query.length);
+}
+
+function showAutocomplete(q) {
+  const dropdown = document.getElementById('ac-dropdown');
+  acActiveIndex = -1;
+
+  if (!q || q.length < 1) {
+    dropdown.classList.remove('open');
+    return;
+  }
+
+  const ql = q.toLowerCase();
+  const results = CITY_LIST.filter(city => {
+    const aliases = CITY_ALIASES[city.id] || [];
+    return (
+      city.name.toLowerCase().includes(ql) ||
+      city.full.toLowerCase().includes(ql) ||
+      city.id.includes(ql) ||
+      aliases.some(a => a.includes(ql))
+    );
+  }).slice(0, 6);
+
+  if (results.length === 0) {
+    dropdown.innerHTML = `<div class="ac-empty">🔍 "${q}" topilmadi</div>`;
+    dropdown.classList.add('open');
+    return;
+  }
+
+  dropdown.innerHTML = results.map((city, i) => {
+    const p = CITY_PROFILES_FE[city.id];
+    const aqi = p ? Math.round(noise(p.aqi)) : '—';
+    const cat = p ? getCategory(aqi) : { color: 'var(--text-muted)' };
+    const hlName = highlightMatch(city.name, q);
+    const hlFull = highlightMatch(city.full, q);
+    return `<div class="ac-item" data-city-id="${city.id}" onmouseenter="acHover(${i})" onclick="acSelect('${city.id}')">
+      <span class="ac-flag">${city.flag}</span>
+      <div class="ac-info">
+        <div class="ac-name">${hlName}</div>
+        <div class="ac-country">${hlFull}</div>
+      </div>
+      <span class="ac-aqi" style="background:${cat.color}18;color:${cat.color};">${aqi}</span>
+    </div>`;
+  }).join('');
+
+  dropdown.classList.add('open');
+}
+
+function acHover(i) { acActiveIndex = i; }
+
+function acSelect(cityId) {
+  closeAutocomplete();
+  loadCity(cityId);
+}
+
+function closeAutocomplete() {
+  document.getElementById('ac-dropdown').classList.remove('open');
+  acActiveIndex = -1;
+}
+
+// Search input events
+const searchInput = document.getElementById('city-search');
+
+searchInput.addEventListener('input', e => {
+  showAutocomplete(e.target.value.trim());
+});
+
+searchInput.addEventListener('keydown', e => {
+  const dropdown = document.getElementById('ac-dropdown');
+  const items = dropdown.querySelectorAll('.ac-item');
+
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    acActiveIndex = Math.min(acActiveIndex + 1, items.length - 1);
+    items.forEach((el, i) => el.classList.toggle('active', i === acActiveIndex));
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    acActiveIndex = Math.max(acActiveIndex - 1, 0);
+    items.forEach((el, i) => el.classList.toggle('active', i === acActiveIndex));
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (acActiveIndex >= 0 && items[acActiveIndex]) {
+      acSelect(items[acActiveIndex].dataset.cityId);
+    } else {
+      handleSearch();
+    }
+  } else if (e.key === 'Escape') {
+    closeAutocomplete();
+  }
+});
+
+// Close when clicking outside
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrapper')) closeAutocomplete();
+});
+
+// Search handler
+function handleSearch() {
+  const q = document.getElementById('city-search').value.trim().toLowerCase();
+  closeAutocomplete();
+  const match = CITY_LIST.find(city => {
+    const aliases = CITY_ALIASES[city.id] || [];
+    return city.name.toLowerCase().includes(q) ||
+           city.full.toLowerCase().includes(q) ||
+           city.id.includes(q) ||
+           aliases.some(a => a.includes(q));
+  });
+  if (match) { loadCity(match.id); }
+  else { showToast('⚠️ Topilmadi', 'Toshkent, Beijing, London...', 'error'); }
+}
+
+// Rankings
+async function loadRankings() {
+  const body = document.getElementById('rankings-body');
+  if(!body)return;
+  body.innerHTML = '<div style="padding:1.5rem;color:var(--text-muted);">⏳ Yuklanmoqda...</div>';
+  try{
+    const data=await fetchRankings()||Object.entries(CITY_PROFILES_FE).map(([id,p])=>({
+      id,name:p.name||p.flag+' '+id,aqi:Math.round(noise(p.aqi)),
+      reading:{aqi:Math.round(noise(p.aqi)),pm25:noise(p.pm25)}
+    })).sort((a,b)=>b.aqi-a.aqi).slice(0,10);
+    if(!data||data.length===0){body.innerHTML='<div style="padding:1.5rem;color:var(--accent-yellow);">⚠️ Ma\'lumot yo\'q</div>';return;}
+    body.innerHTML = data.map((c,i)=>{
+      const aqi=c.reading?.aqi||c.aqi||0;
+      const cat=getCategory(aqi);
+      const pm=Math.round(c.reading?.pm25||0);
+      const name = c.name || (CITY_PROFILES_FE[c.id]?.flag+' '+c.id);
+      return `<div class="table-row" onclick="loadCity('${c.id}')" style="cursor:pointer;">
+        <span class="rank-num">${i+1}</span>
+        <div><div class="city-name-cell">${name}</div></div>
+        <div><span class="aqi-badge" style="background:${cat.color}22;color:${cat.color};">${aqi}</span></div>
+        <span class="poll-cell">${pm} μg</span>
+        <div><span class="status-badge" style="background:${cat.color}18;color:${cat.color};">${cat.label[currentLang]||cat.label.uz}</span></div>
+      </div>`;
+    }).join('');
+    console.log('✅ Rankings loaded:',data.length);
+  }catch(e){console.error('Rankings error:',e);body.innerHTML='<div style="padding:1.5rem;color:var(--accent-red);">❌ Xatolik</div>';}
+}
+
+// Alert form submit
+async function submitAlert() {
+  const email=document.getElementById('alert-email').value.trim();
+  const city=document.getElementById('alert-city').value;
+  const pollutant=document.getElementById('alert-poll').value;
+  const threshold=document.getElementById('alert-threshold').value;
+  const resp=document.getElementById('alert-response');
+
+  if(!email||!threshold){ resp.className='alert-response error'; resp.textContent='Email va chegara qiymatini kiriting!'; return; }
+
+  resp.className='alert-response'; resp.textContent='Yuborilmoqda...'; resp.style.display='block';
+
+  try {
+    const res=await fetch(`${API_BASE}/api/v1/alerts/subscribe`,{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email,city,pollutant,threshold:Number(threshold)}),
+      signal:AbortSignal.timeout(3000)
+    });
+    const json=await res.json();
+    if(res.ok){
+      resp.className='alert-response success';
+      resp.textContent=`✅ Muvaffaqiyatli! Alert ID: ${json.data?.id}`;
+      showToast('🔔 Ogohlantirish yaratildi', `${city} — ${pollutant.toUpperCase()} > ${threshold}`);
+    } else { throw new Error(json.error); }
+  } catch(e) {
+    // Demo mode fallback
+    resp.className='alert-response success';
+    resp.textContent=`✅ Demo: Ogohlantirish ${email} uchun sozlandi. (Backend ulaning!)`;
+    showToast('🔔 Demo moda', `${city} — ${pollutant.toUpperCase()} > ${threshold}`);
+  }
+}
+
+// Toast
+function showToast(title, msg, type='success') {
+  document.getElementById('toast-title').textContent=title;
+  document.getElementById('toast-msg').textContent=msg;
+  document.getElementById('toast-icon').textContent=type==='error'?'⚠️':'✅';
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// Hamburger
+document.getElementById('hamburger').addEventListener('click',()=>document.getElementById('mobile-nav').classList.toggle('open'));
+function closeMobileNav(){document.getElementById('mobile-nav').classList.remove('open');}
+
+// Scroll animations
+const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:.08});
+document.querySelectorAll('.fade-in').forEach(el=>observer.observe(el));
+
+// Live simulation refresh
+let liveTimer;
+function startLive() {
+  liveTimer=setInterval(()=>{
+    const p=CITY_PROFILES_FE[currentCityId];
+    if(!p) return;
+    const aqi=Math.round(noise(p.aqi));
+    document.getElementById('m-aqi').innerHTML=`${aqi} <span class="m-unit">AQI</span>`;
+    document.getElementById('last-update-time').textContent=new Date().toLocaleTimeString();
+  },5000);
+}
+
+// ============================================================
+// LOCALSTORAGE — FAVORITES & SETTINGS
+// ============================================================
+const STORAGE_KEY = 'airwatch_data';
+
+function saveToStorage(key, value) {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    data[key] = value;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch(e) { console.error('Storage error:', e); }
+}
+
+function loadFromStorage(key, defaultValue = null) {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    return data[key] !== undefined ? data[key] : defaultValue;
+  } catch(e) { return defaultValue; }
+}
+
+// Favorite cities management
+function toggleFavorite(cityId) {
+  const favorites = loadFromStorage('favorites', []);
+  const idx = favorites.indexOf(cityId);
+  if (idx > -1) {
+    favorites.splice(idx, 1);
+    showToast('💔 O\'chirildi', `${CITY_PROFILES_FE[cityId]?.name || cityId}`);
+  } else {
+    favorites.push(cityId);
+    showToast('⭐ Sevimli qo\'shildi', `${CITY_PROFILES_FE[cityId]?.name || cityId}`);
+  }
+  saveToStorage('favorites', favorites);
+  updateFavoriteUI();
+}
+
+function isFavorite(cityId) {
+  const favorites = loadFromStorage('favorites', []);
+  return favorites.includes(cityId);
+}
+
+function updateFavoriteUI() {
+  const favorites = loadFromStorage('favorites', []);
+  const favChips = document.getElementById('fav-chips');
+  if (!favChips) return;
+  
+  if (favorites.length === 0) {
+    favChips.innerHTML = '<span style="color:var(--text-muted);font-size:0.85rem;">Sevimli shaharlar yo\'q</span>';
+    return;
+  }
+  
+  favChips.innerHTML = favorites.slice(0, 8).map(id => {
+    const p = CITY_PROFILES_FE[id];
+    if (!p) return '';
+    return `<span class="chip" onclick="loadCity('${id}')" title="${p.name}">${p.flag} ${p.name.split(',')[0]}</span>`;
+  }).join('');
+}
+
+// Save last viewed city
+function saveLastCity(cityId) {
+  saveToStorage('lastCity', cityId);
+}
+
+function getLastCity() {
+  return loadFromStorage('lastCity', 'tashkent');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('load',async()=>{
+  // Load saved preferences
+  const savedTheme=localStorage.getItem('aw-theme');
+  if(savedTheme) applyTheme(savedTheme==='dark');
+  const savedLang=localStorage.getItem('aw-lang');
+  if(savedLang) setLang(savedLang); else setLang('uz');
+
+  // Load favorites
+  updateFavoriteUI();
+
+  // Initialize charts
+  drawMap();
+  drawChart(makeChartData(CITY_PROFILES_FE.tashkent,'24h'));
+
+  // Load last viewed city (or Tashkent)
+  const lastCity = getLastCity();
+  await loadCity(lastCity);
+  await loadRankings();
+  await fetchGlobalStats();
+
+  startLive();
+  setTimeout(()=>showToast('🌍 AirWatch Pro','12,847 stantsiya online — kuzatuv faol'),1200);
+  
+  // Check if user logged in
+  checkAuthStatus();
+});
+
+window.addEventListener('resize',()=>{
+  drawChart(makeChartData(CITY_PROFILES_FE[currentCityId]||CITY_PROFILES_FE.tashkent,currentRange));
+  drawMap();
+});
+
+// ============================================================
+// AI CHAT FUNCTIONS
+// ============================================================
+function openAIChat() {
+  document.getElementById('ai-modal').classList.add('open');
+  const chat = document.getElementById('ai-chat');
+  if (chat.children.length === 0) {
+    chat.innerHTML = `<div class="ai-message assistant">Salom! Men AirWatch Pro AI yordamchisiman. Havo sifati, AQI indeksi, ifloslantiruvchilar haqida savollaringizga javob beraman. 🌍</div>`;
+  }
+}
+
+async function sendAIMessage() {
+  const input = document.getElementById('ai-input');
+  const chat = document.getElementById('ai-chat');
+  const sendBtn = document.getElementById('ai-send');
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  // Add user message
+  chat.innerHTML += `<div class="ai-message user">${msg}</div>`;
+  input.value = '';
+  sendBtn.disabled = true;
+
+  // Show loading
+  chat.innerHTML += `<div class="ai-message loading"><span></span><span></span><span></span></div>`;
+  chat.scrollTop = chat.scrollHeight;
+
+  // Simulate AI response (replace with actual API call)
+  await new Promise(r => setTimeout(r, 1500));
+  
+  // Remove loading
+  chat.querySelector('.loading')?.remove();
+
+  // Simple rule-based responses (demo)
+  let response = '';
+  const lowerMsg = msg.toLowerCase();
+  
+  if (lowerMsg.includes('aqi') || lowerMsg.includes('indeks')) {
+    response = `AQI (Air Quality Index) — bu havo sifatini o'lchaydigan indeks. 0-50 — yaxshi, 51-100 — o'rtacha, 101+ — sezgirlar uchun zararli. Hozirgi ${CITY_PROFILES_FE[currentCityId]?.name || 'Toshkent'} shahri uchun AQI: ${Math.round(noise(CITY_PROFILES_FE[currentCityId]?.aqi || 145))}`;
+  } else if (lowerMsg.includes('pm2.5') || lowerMsg.includes('pm10')) {
+    response = `PM2.5 va PM10 — bu havoda suzuvchi mayda zarrachalar. PM2.5 juda kichik (2.5 mikron) va eng xavfli, chunki o'pkaga chuqur kirib boradi. PM10 biroz yirikroq. WHO me'yorlari: PM2.5 < 15 μg/m³, PM10 < 45 μg/m³.`;
+  } else if (lowerMsg.includes('tavsiya') || lowerMsg.includes('nima qilish')) {
+    const aqi = Math.round(noise(CITY_PROFILES_FE[currentCityId]?.aqi || 145));
+    if (aqi > 150) response = `⚠️ AQI ${aqi} — zararli daraja! Tavsiya: uyda qoling, maskadan foydalaning, sport mashg'ulotlarini kechiktiring.`;
+    else if (aqi > 100) response = `⚠️ AQI ${aqi} — sezgir kishilar ehtiyot bo'lsin. Tashqarida uzoq vaqt o'tkazmang.`;
+    else response = `✅ AQI ${aqi} — yaxshi! Tashqarida erkin harakat qilishingiz mumkin.`;
+  } else if (lowerMsg.includes('shahar') || lowerMsg.includes('qayerda')) {
+    response = `Men 50+ shahar bo'yicha real-vaqt ma'lumot beraman: Toshkent, Samarqand, Buxoro, Beijing, London, Tokyo va boshqalar. Qidiruvdan foydalaning! 🔍`;
+  } else {
+    response = `Savol bo'yicha qo'shimcha ma'lumot: havo sifati haqida so'rang (AQI, PM2.5, tavsiyalar) yoki boshqa shaharlar haqida savol bering. Men sizga yordam beraman! 😊`;
+  }
+
+  chat.innerHTML += `<div class="ai-message assistant">${response}</div>`;
+  chat.scrollTop = chat.scrollHeight;
+  sendBtn.disabled = false;
+}
+
+// AI input enter key
+document.addEventListener('DOMContentLoaded', () => {
+  const aiInput = document.getElementById('ai-input');
+  if (aiInput) {
+    aiInput.addEventListener('keypress', e => {
+      if (e.key === 'Enter') sendAIMessage();
+    });
+  }
+});
+
+// ============================================================
+// AUTH FUNCTIONS
+// ============================================================
+let currentUser = null;
+
+function openAuthModal() {
+  document.getElementById('auth-modal').classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  
+  if (tab === 'login') {
+    document.getElementById('login-form').style.display = 'flex';
+    document.getElementById('register-form').style.display = 'none';
+    document.getElementById('auth-title').textContent = 'Kirish';
+  } else {
+    document.getElementById('login-form').style.display = 'none';
+    document.getElementById('register-form').style.display = 'flex';
+    document.getElementById('auth-title').textContent = "Ro'yxatdan o'tish";
+  }
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value;
+  const password = document.getElementById('login-password').value;
+  const response = document.getElementById('auth-response');
+
+  response.className = 'auth-response';
+  response.textContent = 'Yuklanmoqda...';
+  response.style.display = 'block';
+
+  // Demo auth (replace with real API)
+  await new Promise(r => setTimeout(r, 1000));
+  
+  const user = { name: email.split('@')[0], email, avatar: email[0].toUpperCase() };
+  currentUser = user;
+  saveToStorage('user', user);
+  
+  response.className = 'auth-response success';
+  response.textContent = `✅ Xush kelibsiz, ${user.name}!`;
+  
+  setTimeout(() => {
+    closeModal('auth-modal');
+    updateAuthUI();
+  }, 1200);
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  const name = document.getElementById('reg-name').value;
+  const email = document.getElementById('reg-email').value;
+  const password = document.getElementById('reg-password').value;
+  const response = document.getElementById('auth-response');
+
+  response.className = 'auth-response';
+  response.textContent = 'Yuklanmoqda...';
+  response.style.display = 'block';
+
+  // Demo registration
+  await new Promise(r => setTimeout(r, 1000));
+  
+  const user = { name, email, avatar: name[0].toUpperCase() };
+  currentUser = user;
+  saveToStorage('user', user);
+  
+  response.className = 'auth-response success';
+  response.textContent = `✅ Muvaffaqiyat! Xush kelibsiz, ${name}!`;
+  
+  setTimeout(() => {
+    closeModal('auth-modal');
+    updateAuthUI();
+  }, 1200);
+}
+
+function checkAuthStatus() {
+  const user = loadFromStorage('user');
+  if (user) {
+    currentUser = user;
+    updateAuthUI();
+  }
+}
+
+function updateAuthUI() {
+  if (currentUser) {
+    document.getElementById('login-btn').style.display = 'none';
+    document.getElementById('user-profile').style.display = 'flex';
+    document.getElementById('user-avatar').textContent = currentUser.avatar;
+    document.getElementById('user-name').textContent = currentUser.name;
+  }
+}
+
+function logout() {
+  currentUser = null;
+  saveToStorage('user', null);
+  document.getElementById('login-btn').style.display = 'flex';
+  document.getElementById('user-profile').style.display = 'none';
+  showToast('👋 Chiqildi', 'Xayr!');
+}
+
+function toggleUserMenu() {
+  if (confirm(`${currentUser.name}, chiqishni xohlaysizmi?`)) {
+    logout();
+  }
+}
+
+// Close modals on outside click
+window.addEventListener('click', e => {
+  if (e.target.classList.contains('modal')) {
+    e.target.classList.remove('open');
+  }
+});
+
+</script>
+</body>
+</html>
